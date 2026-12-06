@@ -113,18 +113,20 @@ async function cmdServe(flags) {
 }
 
 async function cmdCreate(positional, flags) {
+  // Validate flags before reading the body, so a bad flag fails fast
+  // instead of blocking on stdin.
+  if (flags.ttl !== undefined && !TTL_VALUES.includes(flags.ttl)) {
+    throw new Error(`--ttl must be one of ${TTL_VALUES.join(', ')}`);
+  }
+  if (flags.visibility !== undefined && !VISIBILITIES.includes(flags.visibility)) {
+    throw new Error(`--visibility must be one of ${VISIBILITIES.join(', ')}`);
+  }
   let body;
   const source = positional[0];
   if (source === undefined || source === '-') {
     body = await readStdin();
   } else {
     body = fs.readFileSync(source, 'utf8');
-  }
-  if (flags.ttl !== undefined && !TTL_VALUES.includes(flags.ttl)) {
-    throw new Error(`--ttl must be one of ${TTL_VALUES.join(', ')}`);
-  }
-  if (flags.visibility !== undefined && !VISIBILITIES.includes(flags.visibility)) {
-    throw new Error(`--visibility must be one of ${VISIBILITIES.join(', ')}`);
   }
   const paste = await requestJson(`${baseUrl(flags)}/api/pastes`, {
     method: 'POST',
