@@ -94,6 +94,21 @@ Create body: `body` (required, max 1 MiB), `title` (max 120 chars),
    so TTL math, expiry boundaries and input validation are unit-tested
    without a server or a store.
 
+## Configuration
+
+`serve` reads its settings from flags first, then environment variables:
+
+| Setting | Flag | Env var | Default |
+| ------- | ---- | ------- | ------- |
+| Port | `--port N` | — | `8420` |
+| Bind address | `--host ADDR` | — | `127.0.0.1` |
+| Store file | `--data FILE` | `PASTELITE_DATA` | `./data/pastes.json` |
+| Bearer token | `--token TOKEN` | `PASTELITE_TOKEN` | none (open) |
+
+Client commands take `--url URL` (or `PASTELITE_URL`) to point at a
+server other than the local default, and `--token TOKEN` (or
+`PASTELITE_TOKEN`) to authenticate.
+
 ## Running tests
 
 ```bash
